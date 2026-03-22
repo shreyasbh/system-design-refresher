@@ -1,0 +1,28 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: kvuser
+      POSTGRES_PASSWORD: kvpass
+      POSTGRES_DB: kvstore
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://kvuser:kvpass@postgres:5432/kvstore
+    depends_on:
+      - postgres
+    volumes:
+      - ./app:/app/app
+
+volumes:
+  pgdata:
